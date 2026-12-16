@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishLens: phishing email analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#analyze" aria-label="PhishLens home">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="14" cy="14" r="7" fill="none" stroke="#7CD3F0" stroke-width="3"/><path d="M19.5 19.5 26 26" stroke="#7CD3F0" stroke-width="3" stroke-linecap="round"/><path d="M10.5 14.2l2.4 2.4 4-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>PhishLens</span>
+    </a>
+    <nav id="nav" aria-label="Main">
+      <a href="#analyze" data-view="analyze">Analyze</a>
+      <a href="#history" data-view="history">History</a>
+      <a href="#overview" data-view="overview">Overview</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="view" id="view-analyze">
+      <div class="workspace">
+        <form id="analyze-form" class="panel input-panel" novalidate>
+          <div class="panel-head">
+            <h2>Email to check</h2>
+            <select id="sample-select" aria-label="Load an example email"><option value="">Load an example</option></select>
+          </div>
+          <label for="sender">From</label>
+          <input id="sender" autocomplete="off" placeholder='"Name" &lt;address@example.com&gt;'>
+          <label for="subject">Subject</label>
+          <input id="subject" autocomplete="off">
+          <label for="body">Message body</label>
+          <textarea id="body" rows="11" placeholder="Paste the text of the email here"></textarea>
+          <details class="headers">
+            <summary>Email headers (optional, adds SPF/DKIM/DMARC checks)</summary>
+            <textarea id="headers" class="mono" rows="7" placeholder="Paste the full headers, or open a .eml file below"></textarea>
+          </details>
+          <div class="actions">
+            <button type="submit" class="btn primary" id="submit-btn">Analyze email</button>
+            <label class="btn ghost" for="eml-file">Open .eml file</label>
+            <input type="file" id="eml-file" accept=".eml,message/rfc822" hidden>
+            <button type="button" class="btn quiet" id="clear-btn">Clear</button>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+        </form>
+
+        <div class="panel result-panel" id="result" aria-live="polite">
+          <div class="empty">
+            <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><circle cx="52" cy="52" r="30" fill="none" stroke="#0A6C8F" stroke-width="7"/><path d="M75 75l28 28" stroke="#0A6C8F" stroke-width="9" stroke-linecap="round"/><path d="M38 54l10 10 18-21" fill="none" stroke="#D5DBE6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2>Nothing analyzed yet</h2>
+            <p>Paste an email, open a .eml file or load an example. You get a verdict, the evidence behind it and a report you can download.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-history" hidden>
+      <div class="panel">
+        <div class="panel-head wrap">
+          <h2>Analysis history</h2>
+          <div class="filters">
+            <input type="search" id="hist-q" placeholder="Search sender or subject" aria-label="Search history">
+            <select id="hist-verdict" aria-label="Filter by verdict">
+              <option value="">All verdicts</option><option value="phishing">Phishing</option>
+              <option value="suspicious">Suspicious</option><option value="legitimate">Legitimate</option>
+            </select>
+            <a class="btn ghost" href="/api/export.csv">Export CSV</a>
+            <button type="button" class="btn danger" id="clear-history">Clear history</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Verdict</th><th>Risk</th><th>Sender</th><th>Subject</th><th>Analyzed</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+        <div class="pager"><button type="button" class="btn ghost" id="prev-page">Previous</button><span id="page-info"></span><button type="button" class="btn ghost" id="next-page">Next</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-overview" hidden>
+      <div class="overview" id="overview"></div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
